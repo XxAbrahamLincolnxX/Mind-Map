@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Mind Map Home</title>
+  <link rel="stylesheet" href="./styles.css" />
+
+  <!-- D3 (force simulation) -->
+  <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+</head>
+<body>
+  <main class="app" aria-label="Mind map navigation">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-dot" aria-hidden="true"></div>
+        <div class="brand-text">
+          <div class="brand-title">Mind Map</div>
+          <div class="brand-subtitle">A living map of thoughts</div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="recenterBtn" class="btn" type="button">
+          Recenter
+        </button>
+        <button id="demoAddBtn" class="btn btn-ghost" type="button">
+          Add demo node
+        </button>
+      </div>
+    </header>
+
+    <section class="canvas-wrap" aria-label="Mind map canvas">
+      <svg id="mindmap" class="mindmap" role="img" aria-label="Interactive mind map"></svg>
+
+      <!-- Lightweight “add node” popover -->
+      <div id="popover" class="popover" role="dialog" aria-modal="false" aria-hidden="true">
+        <div class="popover-header">
+          <div class="popover-title">Add a branch</div>
+          <button id="popoverClose" class="icon-btn" type="button" aria-label="Close add branch form">
+            ✕
+          </button>
+        </div>
+
+        <form id="popoverForm" class="popover-form">
+          <label class="field">
+            <span class="field-label">Title</span>
+            <input id="nodeTitle" class="field-input" type="text" name="title" autocomplete="off" required />
+          </label>
+
+          <label class="field">
+            <span class="field-label">Link (optional)</span>
+            <input id="nodeHref" class="field-input" type="text" name="href" placeholder="/some-page" autocomplete="off" />
+          </label>
+
+          <div class="popover-meta" id="popoverMeta"></div>
+
+          <div class="popover-actions">
+            <button class="btn" type="submit">Create</button>
+            <button id="popoverCancel" class="btn btn-ghost" type="button">Cancel</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="hint" aria-hidden="true">
+        <span class="hint-kbd">Tab</span> focus • <span class="hint-kbd">Enter</span> open • hover to add
+      </div>
+    </section>
+  </main>
+
+  <script src="./mindmap.js"></script>
+</body>
+</html>

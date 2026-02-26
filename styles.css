@@ -1,0 +1,273 @@
+/* ============ Base ============ */
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html, body { height: 100%; }
+
+body {
+  margin: 0;
+  font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+  color: rgba(255,255,255,0.88);
+  background:
+    radial-gradient(1200px 800px at 50% 35%, rgba(140,120,255,0.18), transparent 60%),
+    radial-gradient(900px 600px at 70% 70%, rgba(120,220,255,0.10), transparent 55%),
+    radial-gradient(900px 700px at 20% 80%, rgba(255,170,120,0.06), transparent 55%),
+    linear-gradient(180deg, #070A12, #050611);
+  overflow: hidden;
+}
+
+.app {
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto 1fr;
+}
+
+/* ============ Topbar ============ */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  background: rgba(170, 150, 255, 0.75);
+  box-shadow:
+    0 0 0 6px rgba(170, 150, 255, 0.10),
+    0 0 20px rgba(170, 150, 255, 0.30);
+}
+
+.brand-title {
+  font-size: 14px;
+  letter-spacing: 0.4px;
+  font-weight: 600;
+}
+
+.brand-subtitle {
+  font-size: 12px;
+  opacity: 0.65;
+  margin-top: 2px;
+}
+
+.topbar-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.btn {
+  appearance: none;
+  border: 1px solid rgba(255,255,255,0.14);
+  background: rgba(255,255,255,0.06);
+  color: rgba(255,255,255,0.90);
+  padding: 9px 12px;
+  border-radius: 12px;
+  font-size: 13px;
+  cursor: pointer;
+  transition: transform 240ms ease, background 240ms ease, border-color 240ms ease;
+}
+.btn:hover {
+  transform: translateY(-1px);
+  background: rgba(255,255,255,0.08);
+  border-color: rgba(255,255,255,0.20);
+}
+.btn:active { transform: translateY(0px); }
+.btn:focus-visible {
+  outline: 2px solid rgba(170,150,255,0.55);
+  outline-offset: 2px;
+}
+.btn-ghost {
+  background: transparent;
+}
+
+/* ============ Canvas ============ */
+.canvas-wrap {
+  position: relative;
+  height: 100%;
+  padding: 8px 12px 14px;
+}
+
+.mindmap {
+  width: 100%;
+  height: 100%;
+  display: block;
+  border-radius: 18px;
+}
+
+/* D3 rendered styles */
+.link {
+  fill: none;
+  stroke: rgba(255,255,255,0.16);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+}
+
+.node-hit {
+  cursor: pointer;
+}
+
+.node-circle {
+  fill: rgba(255,255,255,0.06);
+  stroke: rgba(255,255,255,0.22);
+  stroke-width: 1.2;
+  transition: filter 240ms ease, stroke 240ms ease, transform 240ms ease;
+}
+
+.node-label {
+  font-size: 12px;
+  opacity: 0.82;
+  pointer-events: none;
+  user-select: none;
+}
+
+.node-group[data-type="root"] .node-circle {
+  fill: rgba(170,150,255,0.12);
+  stroke: rgba(170,150,255,0.48);
+}
+
+.node-group[data-type="category"] .node-circle {
+  fill: rgba(120,220,255,0.08);
+  stroke: rgba(120,220,255,0.30);
+}
+
+/* Hover/focus glow */
+.node-group.is-hot .node-circle,
+.node-group:focus-within .node-circle {
+  filter: drop-shadow(0 0 10px rgba(170,150,255,0.30))
+          drop-shadow(0 0 22px rgba(170,150,255,0.18));
+  stroke: rgba(255,255,255,0.34);
+}
+
+/* “+ branch” micro-control */
+.add-branch {
+  opacity: 0;
+  transform: translateY(2px);
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+.node-group.is-hot .add-branch,
+.node-group:focus-within .add-branch {
+  opacity: 1;
+  transform: translateY(0px);
+}
+
+.add-branch-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.16);
+  background: rgba(255,255,255,0.06);
+  color: rgba(255,255,255,0.88);
+  cursor: pointer;
+}
+.add-branch-btn:hover { background: rgba(255,255,255,0.10); }
+.add-branch-btn:focus-visible {
+  outline: 2px solid rgba(170,150,255,0.55);
+  outline-offset: 2px;
+}
+
+/* Focus ring for the node itself (keyboard) */
+.node-focus-ring {
+  fill: none;
+  stroke: rgba(170,150,255,0.55);
+  stroke-width: 2;
+  opacity: 0;
+}
+.node-group:focus-within .node-focus-ring { opacity: 1; }
+
+/* ============ Popover ============ */
+.popover {
+  position: absolute;
+  min-width: 280px;
+  max-width: 320px;
+  padding: 12px;
+  border-radius: 16px;
+  border: 1px solid rgba(255,255,255,0.14);
+  background: rgba(10, 12, 24, 0.78);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 14px 40px rgba(0,0,0,0.45);
+  transform-origin: top left;
+  transform: scale(0.98);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms ease, transform 240ms ease;
+}
+.popover.is-open {
+  opacity: 1;
+  transform: scale(1);
+  pointer-events: auto;
+}
+.popover-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.popover-title {
+  font-weight: 650;
+  font-size: 13px;
+  letter-spacing: 0.2px;
+}
+.icon-btn {
+  border: 1px solid rgba(255,255,255,0.14);
+  background: rgba(255,255,255,0.06);
+  color: rgba(255,255,255,0.85);
+  width: 28px;
+  height: 28px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.icon-btn:hover { background: rgba(255,255,255,0.10); }
+
+.popover-form { display: grid; gap: 10px; }
+.field { display: grid; gap: 6px; }
+.field-label { font-size: 12px; opacity: 0.72; }
+.field-input {
+  height: 38px;
+  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,0.14);
+  background: rgba(255,255,255,0.06);
+  color: rgba(255,255,255,0.90);
+  padding: 0 10px;
+}
+.field-input:focus-visible {
+  outline: 2px solid rgba(170,150,255,0.55);
+  outline-offset: 2px;
+}
+
+.popover-meta {
+  font-size: 12px;
+  opacity: 0.70;
+  line-height: 1.3;
+}
+
+.popover-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 6px;
+}
+
+.hint {
+  position: absolute;
+  left: 18px;
+  bottom: 18px;
+  font-size: 12px;
+  opacity: 0.55;
+  user-select: none;
+}
+.hint-kbd {
+  padding: 2px 6px;
+  border: 1px solid rgba(255,255,255,0.16);
+  border-radius: 8px;
+  background: rgba(255,255,255,0.06);
+}
