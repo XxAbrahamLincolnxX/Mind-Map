@@ -95,6 +95,24 @@
     function uid(prefix = "n") {
       return `${prefix}-${Math.random().toString(16).slice(2)}-${Date.now().toString(16)}`;
     }
+
+    function slugify(input) {
+        return String(input)
+          .toLowerCase()
+          .trim()
+          .replace(/['"]/g, "")
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/(^-|-$)/g, "");
+      }
+      
+      function postHrefFromTitle(title) {
+        return `/posts/${slugify(title)}`;
+      }
+      
+      function categoryHrefFromTitle(title) {
+        // Optional convention for category index pages
+        return `/posts/${slugify(title)}/`;
+      }
   
     function getNode(id) {
       return nodes.find(n => n.id === id);
