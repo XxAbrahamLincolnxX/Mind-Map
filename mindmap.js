@@ -4,6 +4,9 @@
    - Hover/focus glow + “+ branch”
    - Add node popover
    - Keyboard accessible (Tab / Enter)
+   - Routing convention:
+     - Posts:     /posts/<slug>
+     - Categories /posts/<category-slug>/
 */
 
 (() => {
@@ -38,81 +41,40 @@
     // Stable category layout (angles)
     const categoryAngles = new Map(); // categoryId -> angle radians
   
-    // ====== Seed Data ======
-    function seed() {
-      nodes.length = 0;
-      links.length = 0;
-  
-      addNode({
-        id: ROOT_ID,
-        type: TYPES.ROOT,
-        title: "Core Orb",
-        href: "/bio",     // placeholder
-        parentId: null,
-        categoryId: null
-      });
-  
-      // Categories
-      const categories = [
-        { id: "cat-design", title: "Design", href: "/category/design" },
-        { id: "cat-dev", title: "Development", href: "/category/dev" },
-        { id: "cat-notes", title: "Notes", href: "/category/notes" },
-        { id: "cat-aquarium", title: "Aquarium", href: "/category/aquarium" },
-      ];
-  
-      for (const c of categories) {
-        addNode({
-          id: c.id,
-          type: TYPES.CATEGORY,
-          title: c.title,
-          href: c.href,
-          parentId: ROOT_ID,
-          categoryId: c.id
-        });
-      }
-  
-      // Posts (attach to categories)
-      addNode({ id: "p-portfolio", type: TYPES.POST, title: "Portfolio Direction", href: "/post/portfolio-direction", parentId: "cat-design", categoryId: "cat-design" });
-      addNode({ id: "p-ui-system", type: TYPES.POST, title: "UI System Notes", href: "/post/ui-system", parentId: "cat-design", categoryId: "cat-design" });
-  
-      addNode({ id: "p-js-patterns", type: TYPES.POST, title: "JS Patterns", href: "/post/js-patterns", parentId: "cat-dev", categoryId: "cat-dev" });
-      addNode({ id: "p-phaser", type: TYPES.POST, title: "Phaser Experiments", href: "/post/phaser-experiments", parentId: "cat-dev", categoryId: "cat-dev" });
-  
-      addNode({ id: "p-learning", type: TYPES.POST, title: "Learning Log", href: "/post/learning-log", parentId: "cat-notes", categoryId: "cat-notes" });
-      addNode({ id: "p-mindpalace", type: TYPES.POST, title: "Mind Palace Concepts", href: "/post/mind-palace", parentId: "cat-notes", categoryId: "cat-notes" });
-  
-      addNode({ id: "p-walstad", type: TYPES.POST, title: "Walstad Setup", href: "/post/walstad-setup", parentId: "cat-aquarium", categoryId: "cat-aquarium" });
-      addNode({ id: "p-otos", type: TYPES.POST, title: "Oto Notes", href: "/post/oto-notes", parentId: "cat-aquarium", categoryId: "cat-aquarium" });
-  
-      // Rabbit hole chain example
-      addNode({ id: "p-mindpalace-2", type: TYPES.POST, title: "Branch Logic v1", href: "/post/branch-logic-v1", parentId: "p-mindpalace", categoryId: "cat-notes" });
-  
-      computeDepths();
-      assignCategoryAngles();
-    }
-  
     // ====== Utilities ======
     function uid(prefix = "n") {
       return `${prefix}-${Math.random().toString(16).slice(2)}-${Date.now().toString(16)}`;
     }
-
+  
     function slugify(input) {
-        return String(input)
-          .toLowerCase()
-          .trim()
-          .replace(/['"]/g, "")
-          .replace(/[^a-z0-9]+/g, "-")
-          .replace(/(^-|-$)/g, "");
+      return String(input)
+        .toLowerCase()
+        .trim()
+        .replace(/['"]/g, "")
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/(^-|-$)/g, "");
+    }
+  
+    function postHrefFromTitle(title) {
+      return `/posts/${slugify(title)}`;
+    }
+  
+    function categoryHrefFromTitle(title) {
+      // Optional category index convention
+      return `/posts/${slugify(title)}/`;
+    }
+  
+    function ensureUniquePostHref(baseTitle) {
+      const base = postHrefFromTitle(baseTitle);
+      let href = base;
+      let i = 2;
+      const hrefSet = new Set(nodes.map(n => n.href).filter(Boolean));
+      while (hrefSet.has(href)) {
+        href = `${base}-${i}`;
+        i++;
       }
-      
-      function postHrefFromTitle(title) {
-        return `/posts/${slugify(title)}`;
-      }
-      
-      function categoryHrefFromTitle(title) {
-        // Optional convention for category index pages
-        return `/posts/${slugify(title)}/`;
-      }
+      return href;
+    }
   
     function getNode(id) {
       return nodes.find(n => n.id === id);
@@ -138,13 +100,131 @@
       return node;
     }
   
+    // ====== Seed Data ======
+    function seed() {
+      nodes.length = 0;
+      links.length = 0;
+  
+      addNode({
+        id: ROOT_ID,
+        type: TYPES.ROOT,
+        title: "Core Orb",
+        href: "/posts/bio", // placeholder until you decide
+        parentId: null,
+        categoryId: null
+      });
+  
+      // Categories
+      const categories = [
+        { id: "cat-design", title: "Design" },
+        { id: "cat-dev", title: "Development" },
+        { id: "cat-notes", title: "Notes" },
+        { id: "cat-aquarium", title: "Aquarium" },
+      ];
+  
+      for (const c of categories) {
+        addNode({
+          id: c.id,
+          type: TYPES.CATEGORY,
+          title: c.title,
+          href: categoryHrefFromTitle(c.title),
+          parentId: ROOT_ID,
+          categoryId: c.id
+        });
+      }
+  
+      // Posts (attach to categories) — now using /posts/<slug>
+      addNode({
+        id: "p-portfolio",
+        type: TYPES.POST,
+        title: "Portfolio Direction",
+        href: postHrefFromTitle("Portfolio Direction"),
+        parentId: "cat-design",
+        categoryId: "cat-design"
+      });
+  
+      addNode({
+        id: "p-ui-system",
+        type: TYPES.POST,
+        title: "UI System Notes",
+        href: postHrefFromTitle("UI System Notes"),
+        parentId: "cat-design",
+        categoryId: "cat-design"
+      });
+  
+      addNode({
+        id: "p-js-patterns",
+        type: TYPES.POST,
+        title: "JS Patterns",
+        href: postHrefFromTitle("JS Patterns"),
+        parentId: "cat-dev",
+        categoryId: "cat-dev"
+      });
+  
+      addNode({
+        id: "p-phaser",
+        type: TYPES.POST,
+        title: "Phaser Experiments",
+        href: postHrefFromTitle("Phaser Experiments"),
+        parentId: "cat-dev",
+        categoryId: "cat-dev"
+      });
+  
+      addNode({
+        id: "p-learning",
+        type: TYPES.POST,
+        title: "Learning Log",
+        href: postHrefFromTitle("Learning Log"),
+        parentId: "cat-notes",
+        categoryId: "cat-notes"
+      });
+  
+      addNode({
+        id: "p-mindpalace",
+        type: TYPES.POST,
+        title: "Mind Palace Concepts",
+        href: postHrefFromTitle("Mind Palace Concepts"),
+        parentId: "cat-notes",
+        categoryId: "cat-notes"
+      });
+  
+      addNode({
+        id: "p-walstad",
+        type: TYPES.POST,
+        title: "Walstad Setup",
+        href: postHrefFromTitle("Walstad Setup"),
+        parentId: "cat-aquarium",
+        categoryId: "cat-aquarium"
+      });
+  
+      addNode({
+        id: "p-otos",
+        type: TYPES.POST,
+        title: "Oto Notes",
+        href: postHrefFromTitle("Oto Notes"),
+        parentId: "cat-aquarium",
+        categoryId: "cat-aquarium"
+      });
+  
+      // Rabbit hole chain example
+      addNode({
+        id: "p-mindpalace-2",
+        type: TYPES.POST,
+        title: "Branch Logic v1",
+        href: postHrefFromTitle("Branch Logic v1"),
+        parentId: "p-mindpalace",
+        categoryId: "cat-notes"
+      });
+  
+      computeDepths();
+      assignCategoryAngles();
+    }
+  
     function computeDepths() {
       const byId = new Map(nodes.map(n => [n.id, n]));
-      // Root depth = 0
       const root = byId.get(ROOT_ID);
       if (root) root.depth = 0;
   
-      // BFS from root
       const q = [ROOT_ID];
       const seen = new Set([ROOT_ID]);
       while (q.length) {
@@ -160,7 +240,6 @@
         }
       }
   
-      // Fallback: any unattached nodes
       for (const n of nodes) {
         if (n.id !== ROOT_ID && n.parentId == null) n.depth = 1;
       }
@@ -170,10 +249,8 @@
       const cats = nodes.filter(n => n.type === TYPES.CATEGORY);
       const N = Math.max(1, cats.length);
   
-      // Stable ordering by title
       cats.sort((a, b) => a.title.localeCompare(b.title));
   
-      // Spread across 300 degrees (leave a calm gap)
       const start = (-150 * Math.PI) / 180;
       const span = (300 * Math.PI) / 180;
   
@@ -188,7 +265,6 @@
       return categoryAngles.get(node.categoryId) ?? null;
     }
   
-    // Smooth curve path
     function curvedPath(d) {
       const s = d.source;
       const t = d.target;
@@ -197,7 +273,6 @@
       const mx = (s.x + t.x) / 2;
       const my = (s.y + t.y) / 2;
   
-      // Perpendicular offset (subtle)
       const len = Math.max(1, Math.hypot(dx, dy));
       const nx = -dy / len;
       const ny = dx / len;
@@ -212,17 +287,11 @@
     }
   
     function desiredRadiusFor(node) {
-      // Keep it calm and readable
-      // root=0 at center
-      // categories=1 near center
-      // posts=2.. further out
       if (node.type === TYPES.ROOT) return 0;
       if (node.type === TYPES.CATEGORY) return 140;
-      // Posts and sub-posts
       return 220 + (node.depth - 2) * 90;
     }
   
-    // Custom force: pull nodes toward their category radial lane + depth radius
     function radialLaneForce(strength = 0.06) {
       function force(alpha) {
         for (const n of nodes) {
@@ -242,7 +311,6 @@
       return force;
     }
   
-    // Keep root anchored
     function anchorRootForce(strength = 0.12) {
       function force(alpha) {
         const root = getNode(ROOT_ID);
@@ -256,7 +324,6 @@
   
     // ====== SVG Setup ======
     const defs = svg.append("defs");
-    // Soft blur for glow
     const filter = defs.append("filter").attr("id", "softGlow");
     filter.append("feGaussianBlur").attr("stdDeviation", "3").attr("result", "blur");
     const merge = filter.append("feMerge");
@@ -266,9 +333,7 @@
     const gLinks = svg.append("g").attr("class", "links");
     const gNodes = svg.append("g").attr("class", "nodes");
   
-    // ====== Render ======
     function render() {
-      // Links join
       const linkSel = gLinks.selectAll("path.link")
         .data(links, d => `${d.source}-${d.target}`);
   
@@ -280,7 +345,6 @@
   
       const linkMerged = linkEnter.merge(linkSel);
   
-      // Nodes join
       const nodeSel = gNodes.selectAll("g.node-group")
         .data(nodes, d => d.id);
   
@@ -291,9 +355,6 @@
         .attr("class", "node-group")
         .attr("data-type", d => d.type);
   
-      // Accessible hit target: foreignObject button (bigger hit area)
-      // Use FO so we can rely on native focus/keyboard without complex ARIA in SVG-only.
-      // (This still renders inside SVG.)
       nodeEnter.append("circle")
         .attr("class", "node-focus-ring")
         .attr("r", d => nodeRadius(d) + 8);
@@ -308,11 +369,9 @@
         .attr("dy", d => nodeRadius(d) + 18)
         .text(d => d.title);
   
-      // Add-branch control container
       const addG = nodeEnter.append("g")
         .attr("class", "add-branch");
   
-      // Small + button via foreignObject (for accessible focus/click)
       addG.append("foreignObject")
         .attr("width", 32)
         .attr("height", 32)
@@ -328,7 +387,6 @@
           openPopoverFor(d.id, { x: d.x, y: d.y });
         });
   
-      // Main hit target button (>= 40px)
       nodeEnter.append("foreignObject")
         .attr("class", "node-hit")
         .attr("width", d => Math.max(44, nodeRadius(d) * 2 + 18))
@@ -349,13 +407,12 @@
           handleNodeActivate(d);
         })
         .on("keydown", (event, d) => {
-          // Enter/Space activate
           if (event.key === "Enter" || event.key === " ") {
             event.preventDefault();
             handleNodeActivate(d);
           }
         })
-        .on("focus", (event, d) => {
+        .on("focus", (event) => {
           d3.select(event.currentTarget.closest(".node-group")).classed("is-hot", true);
         })
         .on("blur", (event) => {
@@ -364,19 +421,15 @@
   
       const nodeMerged = nodeEnter.merge(nodeSel);
   
-      // Hover states
       nodeMerged
         .on("mouseenter", function() { d3.select(this).classed("is-hot", true); })
         .on("mouseleave", function() { d3.select(this).classed("is-hot", false); });
   
-      // Tick updater
       function ticked() {
         linkMerged.attr("d", curvedPath);
-  
         nodeMerged.attr("transform", d => `translate(${d.x},${d.y})`);
       }
   
-      // (Re)start sim
       startSimulation(ticked);
     }
   
@@ -389,13 +442,11 @@
     function startSimulation(onTick) {
       if (simulation) simulation.stop();
   
-      // Fit
       const rect = svg.node().getBoundingClientRect();
       width = rect.width;
       height = rect.height;
       center = { x: width / 2, y: height / 2 };
   
-      // Initialize positions roughly around center
       for (const n of nodes) {
         if (!Number.isFinite(n.x) || !Number.isFinite(n.y) || (n.x === 0 && n.y === 0)) {
           n.x = center.x + (Math.random() - 0.5) * 30;
@@ -409,7 +460,6 @@
           const t = typeof l.target === "object" ? l.target : getNode(l.target);
           const s = typeof l.source === "object" ? l.source : getNode(l.source);
           if (!t || !s) return 120;
-          // Shorter links near center
           if (t.type === TYPES.CATEGORY) return 140;
           return 120 + Math.min(120, (t.depth - 1) * 30);
         })
@@ -432,14 +482,11 @@
     function handleNodeActivate(node) {
       closePopover();
   
-      // Smooth feel: subtle “zoom” by nudging alpha, then navigate
       if (simulation) simulation.alphaTarget(0.10).restart();
       window.setTimeout(() => {
         if (simulation) simulation.alphaTarget(0);
   
-        // If href exists, navigate; otherwise just log
         if (node.href) {
-          // For now: basic navigation. Replace with router later.
           window.location.href = node.href;
         } else {
           console.log("Open node:", node);
@@ -452,7 +499,6 @@
       addParentId = parentId;
       const parent = getNode(parentId);
   
-      // Position popover near node, clamped to viewport
       const rect = svg.node().getBoundingClientRect();
       const x = rect.left + pos.x + 14;
       const y = rect.top + pos.y - 10;
@@ -460,12 +506,10 @@
       popover.style.left = `${clamp(x, 14, window.innerWidth - 340)}px`;
       popover.style.top  = `${clamp(y, 64, window.innerHeight - 220)}px`;
   
-      // Meta text
       const cat = parent?.categoryId ? getNode(parent.categoryId) : null;
       const catName = cat?.title ?? (parent?.type === TYPES.CATEGORY ? parent.title : "—");
       popoverMeta.textContent = `Parent: ${parent?.title ?? "—"} • Category: ${catName}`;
   
-      // Reset inputs
       nodeTitleInput.value = "";
       nodeHrefInput.value = "";
   
@@ -487,7 +531,6 @@
     popoverClose.addEventListener("click", closePopover);
     popoverCancel.addEventListener("click", closePopover);
   
-    // Escape closes
     window.addEventListener("keydown", (e) => {
       if (e.key === "Escape") closePopover();
     });
@@ -499,20 +542,17 @@
   
       const parent = getNode(addParentId);
       const title = nodeTitleInput.value.trim();
-      const href = nodeHrefInput.value.trim();
+      const hrefRaw = nodeHrefInput.value.trim();
   
       if (!title) return;
   
-      // Category logic:
-      // - if parent is a category => new node categoryId = parent.id
-      // - if parent is a post => inherit parent.categoryId
-      // - if parent is root => create a category (v1 simple rule)
+      // Parent → new node type/category logic
       let type = TYPES.POST;
       let categoryId = parent?.categoryId ?? null;
   
       if (parent?.type === TYPES.ROOT) {
         type = TYPES.CATEGORY;
-        categoryId = null; // categories point to themselves
+        categoryId = null;
       } else if (parent?.type === TYPES.CATEGORY) {
         type = TYPES.POST;
         categoryId = parent.id;
@@ -521,11 +561,18 @@
         categoryId = parent?.categoryId ?? null;
       }
   
+      // Auto-generate href if user leaves it blank
+      let hrefFinal = hrefRaw || null;
+      if (!hrefFinal) {
+        if (type === TYPES.POST) hrefFinal = ensureUniquePostHref(title);
+        if (type === TYPES.CATEGORY) hrefFinal = categoryHrefFromTitle(title);
+      }
+  
       const newNode = addNode({
         id: uid(type === TYPES.CATEGORY ? "cat" : "post"),
         type,
         title,
-        href: href || null,
+        href: hrefFinal,
         parentId: addParentId,
         categoryId: type === TYPES.CATEGORY ? null : categoryId
       });
@@ -533,7 +580,8 @@
       // If we created a category, it should become its own categoryId
       if (newNode.type === TYPES.CATEGORY) {
         newNode.categoryId = newNode.id;
-        // Fix link: category parent is root, ok.
+        // Optional: categories should have a category index href
+        if (!newNode.href) newNode.href = categoryHrefFromTitle(newNode.title);
       }
   
       computeDepths();
@@ -541,7 +589,6 @@
   
       closePopover();
   
-      // Give it a gentle “born near parent” position to feel like extending a thought
       if (parent) {
         newNode.x = parent.x + (Math.random() - 0.5) * 50;
         newNode.y = parent.y + (Math.random() - 0.5) * 50;
@@ -549,7 +596,6 @@
   
       render();
   
-      // Calm settle
       if (simulation) simulation.alpha(0.9).restart();
     });
   
@@ -557,7 +603,6 @@
     recenterBtn.addEventListener("click", () => {
       closePopover();
       if (simulation) {
-        // Nudge everything inward (calm recenter)
         for (const n of nodes) {
           if (n.id === ROOT_ID) continue;
           n.vx += (center.x - n.x) * 0.02;
@@ -568,14 +613,13 @@
     });
   
     demoAddBtn.addEventListener("click", () => {
-      // Add a node to a random post/category
       const candidates = nodes.filter(n => n.type !== TYPES.ROOT);
       const parent = candidates[Math.floor(Math.random() * candidates.length)];
       if (!parent) return;
   
       openPopoverFor(parent.id, { x: parent.x, y: parent.y });
       nodeTitleInput.value = `New Thought ${Math.floor(Math.random() * 100)}`;
-      nodeHrefInput.value = "";
+      nodeHrefInput.value = ""; // leave blank to test auto /posts/<slug>
       nodeTitleInput.select();
     });
   
@@ -584,7 +628,6 @@
     window.addEventListener("resize", () => {
       window.clearTimeout(resizeTimer);
       resizeTimer = window.setTimeout(() => {
-        // Recompute center + restart simulation gently
         if (simulation) {
           const rect = svg.node().getBoundingClientRect();
           width = rect.width;
